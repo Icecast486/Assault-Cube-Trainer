@@ -1,8 +1,7 @@
-#pragma 
-
 #ifndef STRUCTURES_H
 #define STRUCTURES_H
 
+#include <cstdint>
 #include <iostream>
 
 #include "../math/math.hpp"
@@ -27,7 +26,7 @@ public:
 	int32_t TeamNumber; //0x030C
 	char pad_0310[80]; //0x0310
 	void* pLastWeapon; //0x0360
-	class Hand* pCurretnWeapon; //0x0364
+	class Hand* pCurrentWeapon; //0x0364
 	class Hand* pCurrentWeapon2; //0x0368
 	char pad_036C[1864]; //0x036C
 
@@ -121,8 +120,6 @@ public:
 	virtual void Function8() = 0;
 	virtual void Function9() = 0;
 }; //Size: 0x0EC4
-
-
 
 enum GAMETYPE {
 	NONE = 0x0,

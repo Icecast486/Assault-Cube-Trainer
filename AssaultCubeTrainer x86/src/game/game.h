@@ -1,53 +1,51 @@
 #pragma once
 
-#ifndef GAME_H
-#define GAME_H
+#include <cstdint>
 
-#include <iostream>
-
-#include "../menu/menu.h"
 #include "structures.h"
 
-namespace assault_game {
-	inline uintptr_t	   module_base{ NULL };
+/* Read access to the running game. Nothing here is cached, so values are never stale. */
+namespace assault_game
+{
+	/* Resolves the module base and game functions. Call once before anything else. */
+	bool initialize();
 
-	using wglSwapBuffers_t = BOOL(__stdcall*)(HDC hDc);
-	using CallWindowProc_t = LRESULT(__stdcall*)(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-	using SDL_SetRelativeMouseMode_t = int(__cdecl*)(int bUnlockCursor);
-	using doDamageWrapper_t = void(__stdcall*)(int weapon_dmg, int hit_ent, int shooter_ent, unsigned int param_4, BYTE param_5, char param_6, char param_7);
+	std::uintptr_t get_module_base();
 
-	namespace global {
-		inline Entity*     g_local_player{ NULL };
-		inline EntityList* g_entity_list{ NULL };
-		inline uint32_t	   g_max_players{ NULL };
-		inline float*	   g_view_matrix{ NULL };
-		inline uint32_t    g_gamemode{ NULL };
-	}
-
-
-	/* Original Functions */
-	namespace original_function {
-		inline wglSwapBuffers_t			  o_wglSwapBuffers{ NULL };
-		inline CallWindowProc_t			  o_CallWindowProc{ NULL };
-		inline SDL_SetRelativeMouseMode_t o_SDL_SetRelativeMouseMode{ NULL };
-		inline doDamageWrapper_t		  o_doDamageWrapper{ NULL };
-	}
-
-
-	/* Hook Functions */
-	namespace hook {
-		LRESULT __stdcall hk_CallWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-		BOOL __stdcall hk_wglSwapBuffers(HDC hDc);
-		void __stdcall hk_doDamageWrapper(int weapon_dmg, int hit_ent, int shooter_ent, unsigned int param_4, BYTE param_5, char param_6, char param_7);
-	}
-
-
-	Entity* get_local_player();
-	EntityList* get_entity_list();
-	float* get_view_matrix();
-	uint32_t get_max_players();
+	Entity*       get_local_player(); /* nullptr when not in a game */
+	EntityList*   get_entity_list();  /* nullptr when not in a game */
+	float*        get_view_matrix();
+	int           get_max_players();
+	std::uint32_t get_game_mode();
 
 	bool is_team_game();
-}
+	bool is_teammate(const Entity& a, const Entity& b); /* always false outside team modes */
 
-#endif
+	/* true = mouse is locked to the game, false = free cursor */
+	void set_relative_mouse_mode(bool enabled);
+
+	/* Calls fn(Entity&) for every living player other than the local one */
+	template <typename Fn>
+	void for_each_living_player(Fn&& fn)
+	{
+		EntityList* list = get_entity_list();
+
+		if (!list)
+			return;
+
+		constexpr int capacity = static_cast<int>(sizeof(list->Entities) / sizeof(list->Entities[0]));
+
+		/* -1 because the server counts the local player, who isn't in the list */
+		int count = get_max_players() - 1;
+
+		if (count > capacity)
+			count = capacity;
+
+		for (int i = 0; i < count; i++) {
+			Entity* entity = list->Entities[i];
+
+			if (entity && !entity->bIsDead)
+				fn(*entity);
+		}
+	}
+}

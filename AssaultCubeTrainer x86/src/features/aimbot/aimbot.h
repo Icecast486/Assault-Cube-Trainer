@@ -1,16 +1,10 @@
-#ifndef AIMBOT_H
-#define AIMBOT_H
+#pragma once
 
 #include "../../math/math.hpp"
 #include "../../game/structures.h"
 
 namespace aimbot
 {
-	inline bool bIsActive;
-
-	ViewAngles get_angles(Vector3& src, Vector3& dst);
-	Entity* get_best_target();
-	void execute();
+	/* Aims at the closest living enemy, if enabled */
+	void update();
 }
-
-#endif !AIMBOT_H
