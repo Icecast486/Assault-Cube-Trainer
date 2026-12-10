@@ -68,15 +68,10 @@ An x86 DLL injected into `ac_client.exe` (AssaultCube). It hooks `wglSwapBuffers
   - Shutdown disables hooks, restores the window procedure, waits 250 ms, then tears down ImGui.
   - `PI` (3.14154) replaced with `std::numbers::pi`.
   - ESP box uses `viewport_width / VIRTUAL_SCREEN_WIDTH` in integer math, as the original did.
-- **Repo hygiene:** `profile/clientlog*.txt` and `src/dep/imgui/desktop.ini` are untracked and listed in `.gitignore`.
 - **Earlier:** `static` ESP font (was rebuilt every frame); `aimbot` smoothing factor added; first aimbot commit copied in.
 
 ## Known issues / TODO
-- Not yet tested in-game after the refactor. Test: Insert menu, each feature, END unload, no crash on the main menu.
-- `hk_doDamageWrapper` is unused (its hook is commented out) and its offset may be stale.
-- `apply_custom_style()` in `menu.cpp` is unused; the default ImGui theme is in use.
-- Game and Exploits tabs are empty.
-- Release toolset is v143 while Debug is v145.
+- `hk_doDamageWrapper` is unused due to stack corruption when hooked (Maybe different calling convention).
+- `apply_custom_style()` in `menu.cpp` is unused. (I hated the style I made)
 - `esp.cpp`: the old `ENTITY_ESP_INFO` wrote back into `screen.y` as a side effect. `EspBox` does not, so confirm ESP box positions in-game.
 - `structures.h` declares `Hand` with pure virtual functions; it's only used through pointers, so be careful if anything ever instantiates it.
-- Work is on branch `refactoring`. Nothing committed yet.
