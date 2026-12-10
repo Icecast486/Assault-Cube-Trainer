@@ -1,84 +1,76 @@
+#include <cmath>
+
 #include "aimbot.h"
 
+#include "../../config/settings.h"
 #include "../../game/game.h"
 
-/* Gets the viewangles of src to look at dst */
-ViewAngles aimbot::get_angles(Vector3& src, Vector3& dst)
+namespace
 {
-	ViewAngles angles;
-	Vector3 delta = dst - src; /* makes the world relative to the src */
-	float hypLen = sqrt((delta.x * delta.x) + (delta.y * delta.y) + (delta.z * delta.z));
-
-	angles = ViewAngles();
-	angles.pitch = asin(delta.z / hypLen) * 180 / PI;
-	angles.yaw = (-atan2(delta.x, delta.y) * 180 / PI) + 180; /* +180 becase yaw in AC is 1-360 */
-
-	return angles;
-}
-
-
-
-/* Gets the best target based on ditance */
-Entity* aimbot::get_best_target()
-{
-	using namespace assault_game;
-
-	EntityList* entityList = global::g_entity_list;
-	Entity* localPlayer = global::g_local_player;
-	Entity* closestEnt = nullptr;
-
-	float tempDistanceFromPlayer = -1.0f;
-	int maxPlayers = get_max_players();
-
-	/* -1 because server counts lp as a player and lp isnt in the ent list */
-	for (int index = 0; index < maxPlayers - 1; index++)
+	/* Gets the viewangles of src to look at dst */
+	ViewAngles get_angles(const Vector3& src, const Vector3& dst)
 	{
-		Entity* currentEnt = entityList->Entities[index];
-		float distanceFromPlayer;
+		const Vector3 delta = dst - src; /* makes the world relative to the src */
+		const float length = std::sqrt((delta.x * delta.x) + (delta.y * delta.y) + (delta.z * delta.z));
 
-		if (!currentEnt || currentEnt->bIsDead)
-			continue;
+		ViewAngles angles;
+		angles.pitch = std::asin(delta.z / length) * RAD_TO_DEG;
+		angles.yaw = (-std::atan2(delta.x, delta.y) * RAD_TO_DEG) + 180.f; /* +180 becase yaw in AC is 1-360 */
 
-		distanceFromPlayer = localPlayer->vPosition.get3DDistance(currentEnt->vPosition);
-
-		if (distanceFromPlayer < tempDistanceFromPlayer || !closestEnt) {
-			tempDistanceFromPlayer = distanceFromPlayer;
-			closestEnt = currentEnt;
-		}
+		return angles;
 	}
 
-	return closestEnt;
-}
 
-
-
-/* This gets executed in a loop to trigger aimbot logic */
-void aimbot::execute()
-{
-	/* Checking to see if player is in a valid game */
-	if (assault_game::get_entity_list() == nullptr)
-		return;
-
-	Entity* localPlayer = assault_game::global::g_local_player;
-	Entity* target = get_best_target();
-
-	if (target == nullptr || localPlayer == nullptr)
-		return;
-
-	ViewAngles enemy_angle = get_angles(localPlayer->vHeadPos, target->vHeadPos);
-
-	if (menu::features::aimbot::b_smoothing)
+	/* Gets the best target based on distance */
+	Entity* get_best_target(const Entity& local)
 	{
-		ViewAngles delta = enemy_angle - localPlayer->vViewAngles; 
+		Entity* closest = nullptr;
+		float closest_distance = 0.f;
 
+		assault_game::for_each_living_player([&](Entity& entity) {
+			if (assault_game::is_teammate(local, entity))
+				return;
+
+			const float distance = local.vPosition.get3DDistance(entity.vPosition);
+
+			if (!closest || distance < closest_distance) {
+				closest = &entity;
+				closest_distance = distance;
+			}
+		});
+
+		return closest;
+	}
+
+
+	void aim_at(Entity& local, const ViewAngles& target)
+	{
+		if (!settings::aimbot::smoothing) {
+			local.vViewAngles = target;
+			return;
+		}
+
+		ViewAngles delta = target - local.vViewAngles;
+
+		/* take the short way around */
 		while (delta.yaw > 180.f) delta.yaw -= 360.f;
 		while (delta.yaw < -180.f) delta.yaw += 360.f;
 
-		localPlayer->vViewAngles = localPlayer->vViewAngles + delta / menu::features::aimbot::f_smoothing;
+		local.vViewAngles = local.vViewAngles + delta / settings::aimbot::smooth_factor;
 	}
-	else
-	{
-		localPlayer->vViewAngles = enemy_angle;
-	}
+}
 
+
+void aimbot::update()
+{
+	if (!settings::aimbot::enabled)
+		return;
+
+	Entity* local = assault_game::get_local_player();
+
+	if (!local)
+		return;
+
+	if (const Entity* target = get_best_target(*local))
+		aim_at(*local, get_angles(local->vHeadPos, target->vHeadPos));
 }

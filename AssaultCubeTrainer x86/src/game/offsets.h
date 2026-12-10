@@ -1,15 +1,16 @@
 #pragma once
 
-#ifndef OFFSETS_H
-#define OFFSETS_H
+#include <cstdint>
 
-#define OFFSET_LOCALENT   0x17E0A8
-#define OFFSET_MAXPLAYERS 0x18AC0C
-#define OFFSET_ENTLIST    0X18AC04
-#define OFFSET_VIEWMATRIX 0x17DFD0
-#define OFFSET_GAMEMODE   0x18ABF8
+/* All offsets are relative to the ac_client.exe module base */
+namespace offsets
+{
+	inline constexpr std::uintptr_t local_player = 0x17E0A8;
+	inline constexpr std::uintptr_t max_players  = 0x18AC0C;
+	inline constexpr std::uintptr_t entity_list  = 0x18AC04;
+	inline constexpr std::uintptr_t view_matrix  = 0x17DFD0;
+	inline constexpr std::uintptr_t game_mode    = 0x18ABF8;
 
-/* Function Offsets*/
-#define OFFSET_DODAMAGEWRAPPER 0x7D000
-
-#endif
+	/* Functions */
+	inline constexpr std::uintptr_t do_damage_wrapper = 0x7D000;
+}

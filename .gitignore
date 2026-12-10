@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Game client logs and Explorer metadata
+clientlog*.txt
+desktop.ini

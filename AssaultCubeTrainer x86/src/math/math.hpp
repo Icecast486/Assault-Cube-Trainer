@@ -3,10 +3,13 @@
 #ifndef MATH_H
 #define MATH_H
 
+#include <cmath>
 #include <iostream>
+#include <numbers>
 #include <ostream>
+#include <stdexcept>
 
-#define PI 3.14154
+inline constexpr float RAD_TO_DEG = 180.f / std::numbers::pi_v<float>;
 
 struct Vector3
 {
@@ -121,9 +124,9 @@ struct Vector3
 	}
 
 
-	double get3DDistance(const Vector3& other)
+	float get3DDistance(const Vector3& other) const
 	{
-		double distance = sqrt(
+		float distance = std::sqrt(
 			(other.x - x) * (other.x - x) + (other.y - y) * (other.y - y) + (other.z - z) * (other.z - z));
 
 		return distance;

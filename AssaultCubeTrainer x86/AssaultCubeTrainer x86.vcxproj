@@ -29,7 +29,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
@@ -93,8 +93,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;ASSAULTCUBETRAINERX86_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <PrecompiledHeader>Use</PrecompiledHeader>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -149,11 +149,14 @@
     <ClCompile Include="src\dllmain.cpp" />
     <ClCompile Include="src\draw\gldraw.cpp" />
     <ClCompile Include="src\features\aimbot\aimbot.cpp" />
-    <ClCompile Include="src\features\aimbot\aimbot.h" />
     <ClCompile Include="src\features\visuals\esp.cpp" />
     <ClCompile Include="src\game\game.cpp" />
     <ClCompile Include="src\menu\menu.cpp" />
     <ClCompile Include="src\trainer\trainer.cpp" />
+    <ClCompile Include="src\features\features.cpp" />
+    <ClCompile Include="src\features\player\player.cpp" />
+    <ClCompile Include="src\hooks\hooks.cpp" />
+    <ClCompile Include="src\menu\widgets.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\dep\imgui\imconfig.h" />
@@ -180,6 +183,13 @@
     <ClInclude Include="src\math\math.hpp" />
     <ClInclude Include="src\menu\menu.h" />
     <ClInclude Include="src\trainer\trainer.h" />
+    <ClInclude Include="src\config\settings.h" />
+    <ClInclude Include="src\core\log.h" />
+    <ClInclude Include="src\features\aimbot\aimbot.h" />
+    <ClInclude Include="src\features\features.h" />
+    <ClInclude Include="src\features\player\player.h" />
+    <ClInclude Include="src\hooks\hooks.h" />
+    <ClInclude Include="src\menu\widgets.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
