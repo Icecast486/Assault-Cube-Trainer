@@ -68,8 +68,7 @@ namespace
     {
         ImGui::Checkbox("Aimbot", &settings::aimbot::enabled);
 
-        ImGui::Checkbox("Visualize Aimbot", &settings::aimbot::visualize);
-        ImGui::SameLine(); color_picker("##Aimbot Color", settings::aimbot::visualize_color);
+        
 
         ImGui::Checkbox("Smoothing", &settings::aimbot::smoothing);
 
@@ -107,8 +106,14 @@ namespace
         color_picker("##Name Enemy Color", settings::visuals::name_color);
         color_picker("##Name Team Color", settings::visuals::team_name_color);
 
+        ImGui::Checkbox("Visualize Aimbot", &settings::aimbot::visualize);
+        color_picker("##Aimbot Color", settings::aimbot::visualize_color);
+
         ImGui::Checkbox("Health", &settings::visuals::health);
         ImGui::Checkbox("Snaplines", &settings::visuals::snaplines);
+        color_picker("##Snaplines Enemy Color", settings::visuals::snapline_color);
+        color_picker("##Snaplines Team Color", settings::visuals::team_snapline_color);
+
         ImGui::Checkbox("Show Teammates", &settings::visuals::teammates);
 
 

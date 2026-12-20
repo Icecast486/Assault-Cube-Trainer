@@ -9,32 +9,34 @@
 namespace settings
 {
 	namespace player {
-		inline bool god_mode = false;
+		inline bool god_mode      = false;
 		inline bool infinite_ammo = false;
 	}
 
 	namespace aimbot {
-		inline bool  enabled = false;
+		inline bool  enabled   = false;
 		inline bool  smoothing = false;
-		inline float smooth_factor = 1.0f; /* 1 = snap, higher = slower */
-
 		inline bool  visualize = false;
+		
+		inline float smooth_factor = 1.0f; /* 1 = snap, higher = slower */
 		inline float visualize_color[4] = { 1.0f, 0.0f, 0.0f, 1.0f };
 	}
 
 	namespace visuals {
-		inline bool esp = false;
-		inline bool teammates = true; /* draw ESP on teammates (team modes only) */
-		inline bool box = false;
-		inline bool name = false;
-		inline bool health = false;
+		inline bool esp		  = false;
+		inline bool teammates = false; /* draw ESP on teammates (team modes only) */
+		inline bool box		  = false;
+		inline bool name	  = false;
+		inline bool health	  = false;
 		inline bool snaplines = false;
 
 		/* RGBA, 0.0 - 1.0 (the format ImGui edits) */
 		inline float box_color[4]			{ 1.0f, 1.0f, 0.0f, 1.0f };
 		inline float team_box_color[4]		{ 0.0f, 1.0f, 1.0f, 1.0f };
+
 		inline float name_color[4]          { 1.0f, 1.0f, 1.0f, 1.0f };
 		inline float team_name_color[4]     { 0.5f, 1.0f, 0.5f, 1.0f };
+
 		inline float snapline_color[4]      { 1.0f, 1.0f, 0.0f, 1.0f };
 		inline float team_snapline_color[4] { 0.0f, 1.0f, 1.0f, 1.0f };
 	}

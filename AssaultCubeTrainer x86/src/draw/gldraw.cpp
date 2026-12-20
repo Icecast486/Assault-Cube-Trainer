@@ -61,7 +61,7 @@ void GL::DrawBox(float x, float y, float width, float height, float lineWidth, c
 		const float offset = 1.6f;
 
 		/* draw black outline */
-		glLineWidth(lineWidth);
+		glLineWidth(lineWidth * 1.6f);
 		glBegin(GL_LINE_STRIP);
 		glColor3ub(col[0], col[1], col[2]);
 		glVertex2f(x - offset, y - offset);
@@ -113,7 +113,7 @@ bool GL::Font::Build(int height)
 		-height, 0, 0, 0, FW_DONTCARE, FALSE,
 		FALSE, FALSE, ANSI_CHARSET, OUT_TT_PRECIS,
 		CLIP_DEFAULT_PRECIS, PROOF_QUALITY, FF_DONTCARE |
-		DEFAULT_PITCH, "Consolas"
+		DEFAULT_PITCH, "OCR A Extended"
 	); /* mono spaced font */
 
 	HFONT hOldFont = (HFONT)SelectObject(hdc, hFont);
