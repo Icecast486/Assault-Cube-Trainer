@@ -41,8 +41,11 @@ After injecting the DLL, use the following keys to control the trainer:
 
 Here are some screenshots of the visuals and the menu.
 
-![Screenshot 2025-04-08 172853](https://github.com/user-attachments/assets/a4826820-c769-4452-9c51-75f64eb9952f)
-![Screenshot 2025-04-08 172928](https://github.com/user-attachments/assets/72e4b3c1-cbd3-4d8f-9803-f9b750d3997c)
-![Screenshot 2025-04-08 172954](https://github.com/user-attachments/assets/b3e48685-faf9-4a5b-a8db-34708d8e5fe1)
+<img width="1597" height="899" alt="Screenshot 2026-12-20 164712" src="https://github.com/user-attachments/assets/9ef9b004-0d7a-451e-976b-4f1496921feb" />
+
+<img width="1600" height="897" alt="Screenshot 2026-12-20 165014" src="https://github.com/user-attachments/assets/19c0e346-0966-4a05-9b9b-a09e7af732a3" />
+
+<img width="1594" height="893" alt="Screenshot 2026-12-20 164756" src="https://github.com/user-attachments/assets/fd70754c-9e53-4e58-baf1-704e0d749d48" />
+
 
 
