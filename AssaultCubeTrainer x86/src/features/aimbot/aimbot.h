@@ -5,6 +5,7 @@
 
 namespace aimbot
 {
+	inline Entity* current_target;
 	/* Aims at the closest living enemy, if enabled */
 	void update();
 }

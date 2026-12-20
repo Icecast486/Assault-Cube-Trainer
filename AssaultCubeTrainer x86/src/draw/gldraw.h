@@ -30,6 +30,7 @@ namespace GL
 
 	void DrawFillRect(float x, float y, float width, float height, const GLubyte color[3]);
 	void DrawBox(float x, float y, float width, float height, float lineWidth, const GLubyte color[3], bool outline);
+	void DrawLine(float x1, float y1, float x2, float y2, float lineWidth, const GLubyte color[3]);
 
 	class Font
 	{
@@ -37,11 +38,13 @@ namespace GL
 		bool bBuilt{ false };
 		unsigned int base;
 		HDC hdc = nullptr;
+		HGLRC context = nullptr;	/* display lists belong to the context they were made in */
 		int height;
 		int width;
 
 
-		void Build(int height);
+		bool Build(int height);
+		bool NeedsBuild(HDC current_hdc) const;
 		void Print(float x, float y, const unsigned char color[3], const char* format, ...);
 
 		Vector3 centerText(float x, float y, float width, float height, float textWidth, float textHeight);

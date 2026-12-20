@@ -71,6 +71,6 @@ void aimbot::update()
 	if (!local)
 		return;
 
-	if (const Entity* target = get_best_target(*local))
-		aim_at(*local, get_angles(local->vHeadPos, target->vHeadPos));
+	if (aimbot::current_target = get_best_target(*local))
+		aim_at(*local, get_angles(local->vHeadPos, aimbot::current_target->vHeadPos));
 }
