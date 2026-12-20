@@ -318,8 +318,11 @@ static bool world_to_screen(Vector3 pos, Vector3& screen, float* matrix, int win
 	NDC.y = clip_coords.y / clip_coords.w;
 	NDC.z = clip_coords.z / clip_coords.w;
 
-	screen.x = (window_width / 2 * NDC.x) + (NDC.x + window_width / 2);
-	screen.y = -(window_height / 2 * NDC.y) + (NDC.y + window_height / 2);
+	//screen.x = (window_width / 2 * NDC.x) + (NDC.x + window_width / 2);
+	//screen.y = -(window_height / 2 * NDC.y) + (NDC.y + window_height / 2);
+
+    screen.x = (NDC.x + 1.0f) * 0.5f * window_width;
+    screen.y = (1.0f - NDC.y) * 0.5f * window_height;
 
 	return true;
 }

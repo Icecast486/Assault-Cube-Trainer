@@ -1,4 +1,5 @@
 #include "glDraw.h"
+#include "../core/log.h"
 
 void GL::SetUpOrtho()
 {
@@ -60,7 +61,7 @@ void GL::DrawBox(float x, float y, float width, float height, float lineWidth, c
 		const float offset = 1.6f;
 
 		/* draw black outline */
-		glLineWidth(lineWidth);
+		glLineWidth(lineWidth * 1.6f);
 		glBegin(GL_LINE_STRIP);
 		glColor3ub(col[0], col[1], col[2]);
 		glVertex2f(x - offset, y - offset);
@@ -73,26 +74,71 @@ void GL::DrawBox(float x, float y, float width, float height, float lineWidth, c
 	}
 }
 
-// OCR A Extended
 
-void GL::Font::Build(int height)
+/* Draws a line between two screen-space points */
+void GL::DrawLine(float x1, float y1, float x2, float y2, float lineWidth, const GLubyte color[3])
 {
+	glLineWidth(lineWidth);
+	glBegin(GL_LINES);
+	glColor3ub(color[0], color[1], color[2]);
+	glVertex2f(x1, y1);
+	glVertex2f(x2, y2);
+	glEnd();
+}
+
+// OCR A Extended
+// Tahoma
+
+bool GL::Font::NeedsBuild(HDC current_hdc) const
+{
+	return !bBuilt || current_hdc != hdc || wglGetCurrentContext() != context;
+}
+
+
+bool GL::Font::Build(int height)
+{
+	/* free the old lists, but only if they belong to the current context */
+	if (bBuilt && context == wglGetCurrentContext())
+		glDeleteLists(base, 96);
+
+	bBuilt = false;
 	hdc = wglGetCurrentDC();
+	context = wglGetCurrentContext();
 	base = glGenLists(96);
 
+	if (base == 0)
+		return false;
+
 	HFONT hFont = CreateFontA(
-		-height, 0, 0, 0, FW_ULTRALIGHT, FALSE,
+		-height, 0, 0, 0, FW_DONTCARE, FALSE,
 		FALSE, FALSE, ANSI_CHARSET, OUT_TT_PRECIS,
 		CLIP_DEFAULT_PRECIS, PROOF_QUALITY, FF_DONTCARE |
 		DEFAULT_PITCH, "OCR A Extended"
 	); /* mono spaced font */
 
 	HFONT hOldFont = (HFONT)SelectObject(hdc, hFont);
-	wglUseFontBitmaps(hdc, 32, 96, base);
+
+	/* wglUseFontBitmaps can fail on its first call with some drivers, so try twice */
+	BOOL ok = wglUseFontBitmaps(hdc, 32, 96, base);
+	if (!ok)
+		ok = wglUseFontBitmaps(hdc, 32, 96, base);
+
 	SelectObject(hdc, hOldFont);			/* select the old font and set it back do the device context */
 	DeleteObject(hFont);					/* delete our old font */
 
+	if (!ok) {
+		static bool logged = false;
+		if (!logged) {
+			logger::error("wglUseFontBitmaps failed (", GetLastError(), "), retrying next frame");
+			logged = true;
+		}
+
+		glDeleteLists(base, 96);
+		return false;
+	}
+
 	bBuilt = true;
+	return true;
 }
 void GL::Font::Print(float x, float y, const unsigned char color[3], const char* format, ...)
 {

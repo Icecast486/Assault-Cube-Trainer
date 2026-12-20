@@ -67,10 +67,12 @@ namespace
     void aimbot_tab()
     {
         ImGui::Checkbox("Aimbot", &settings::aimbot::enabled);
+
+        
+
         ImGui::Checkbox("Smoothing", &settings::aimbot::smoothing);
 
         if (settings::aimbot::smoothing) {
-            /* AlwaysClamp: a typed value of 0 would divide by zero */
             ImGui::SliderFloat("Smooth Factor", &settings::aimbot::smooth_factor, 1, 80, "%.3f", ImGuiSliderFlags_AlwaysClamp);
         }
     }
@@ -90,14 +92,40 @@ namespace
         if (!settings::visuals::esp)
             return;
 
+
+        const float spacing = ImGui::GetStyle().ItemSpacing.x;
+        const float width = (ImGui::GetContentRegionAvail().x - spacing) / 2;
+
+        ImGui::BeginChild("##Players", ImVec2(width, 0), ImGuiChildFlags_Borders);
+        ImGui::SeparatorText("Players");
         ImGui::Checkbox("Box", &settings::visuals::box);
-        color_picker("##Enemy Color", settings::visuals::box_color);
-        color_picker("##Team Color", settings::visuals::team_box_color);
+        color_picker("##Box Enemy Color", settings::visuals::box_color);
+        color_picker("##Box Team Color", settings::visuals::team_box_color);
 
         ImGui::Checkbox("Name", &settings::visuals::name);
-        color_picker("##Name Color", settings::visuals::name_color);
+        color_picker("##Name Enemy Color", settings::visuals::name_color);
+        color_picker("##Name Team Color", settings::visuals::team_name_color);
+
+        ImGui::Checkbox("Visualize Aimbot", &settings::aimbot::visualize);
+        color_picker("##Aimbot Color", settings::aimbot::visualize_color);
 
         ImGui::Checkbox("Health", &settings::visuals::health);
+        ImGui::Checkbox("Snaplines", &settings::visuals::snaplines);
+        color_picker("##Snaplines Enemy Color", settings::visuals::snapline_color);
+        color_picker("##Snaplines Team Color", settings::visuals::team_snapline_color);
+
+        ImGui::Checkbox("Show Teammates", &settings::visuals::teammates);
+
+
+        ImGui::EndChild();
+
+
+
+        ImGui::SameLine();
+
+        ImGui::BeginChild("##Lines", ImVec2(width, 0), ImGuiChildFlags_Borders);
+        ImGui::SeparatorText("World Objects");
+        ImGui::EndChild();
     }
 
 
@@ -124,8 +152,8 @@ namespace
 
     void build_window()
     {
-        ImGui::SetNextWindowSize(ImVec2(400, 200), ImGuiCond_Once);
-        ImGui::Begin("AssaultCube Trainer x86 - Icecast486", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
+        ImGui::SetNextWindowSizeConstraints(ImVec2(500, 300), ImVec2(500, 300));
+        ImGui::Begin("AssaultCube Trainer x86 - Icecast486", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
 
         if (ImGui::BeginTabBar("Tabs")) {
             tab("Aimbot", " - Aimbot - ", aimbot_tab);
